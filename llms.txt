@@ -3,12 +3,12 @@
 > Open-source local classification, routing, and scoring for AI agents, using small decision models that return probabilities for predefined options.
 
 Maintainer: Chaoliang Yan. Code and weights: Apache-2.0.
-Hosted API: 2B v4, text only, 8,192-token context, 8,000-token input cap. The public fair-use policy has no fixed daily or per-minute request quota per account. Capacity is shared. When capacity is busy, retry HTTP 429 after the Retry-After interval. Reviewed 2026-11-05. Live status: https://api.jevstyle.com/healthz. Local models and hosted demos are separate.
+The hosted API serves two text-only decision models. RWKV7-Decision-2.9B (rwkv7-decision-2.9b) is the default and reads up to 16,000 model tokens per request, counted as the state once plus every question's answer part in both option orders. Jev-Style 2B v4 (jev-style-2b-decision-v4) has an 8,192-token context and accepts up to 8,000 input tokens per request. Select Jev-Style 2B v4 with "model": "jev-style-2b-decision-v4". A request without "model", or with any other string, is answered by the default model; the response's "model" field names the model that answered. The public fair-use policy has no fixed daily or per-minute request quota per account. Capacity is shared. When capacity is busy, retry HTTP 429 after the Retry-After interval. Reviewed 2026-12-03. Live status: https://api.jevstyle.com/healthz. Local models and hosted demos are separate.
 Decision Index 0.3 public board (since 2026-11-04, replacing 2B v3): 2B v4 Public 44.37, Full 34.53, Breadth 41.75; Vision Public 57.55, Full 51.94; 0.8B v3 Public 17.0, Full 12.5. Public is the suite anyone can run; Full adds the maintainers' private tests and is lower. Board: https://huggingface.co/spaces/multimodalart/jev-decision-index
 Community: https://github.com/lawrence3699/jev-style/discussions (GitHub Discussions).
 Current Python package: 0.6.3. Local default: 0.8B v3; --release 2b selects 2B v4 (released 2026-10-27).
 2B v4: text and images with PyTorch; MLX and GGUF builds are text-only.
-Jev-Style 2B v4 was trained in part on soft labels distilled from TypeSafe Jev 1.14 through its public API. JevStyle is maintained independently by Chaoliang Yan, with no TypeSafe affiliation or endorsement. The package does not bundle raw teacher-response datasets; that packaging detail does not negate the use of teacher outputs in training.
+Jev-Style 2B v4 and RWKV7-Decision-2.9B were each trained in part on soft labels distilled from TypeSafe Jev 1.14 through its public API. JevStyle is maintained independently by Chaoliang Yan, with no TypeSafe affiliation or endorsement. The package does not bundle raw teacher-response datasets; that packaging detail does not negate the use of teacher outputs in training.
 
 Official local install (no hosted API key): https://jevstyle.com/guides/run-locally/
 Hosted service status: https://jevstyle.com/api/#service-status

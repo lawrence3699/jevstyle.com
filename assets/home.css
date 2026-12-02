@@ -821,7 +821,6 @@ ul.chk li::before{content:"";position:absolute;left:3px;top:.42em;width:11px;hei
 .tk-dots{display:inline-flex;align-items:center;gap:5px}
 .tk-dots i{width:6px;height:6px;border-radius:50%;background:var(--soft2);transition:background .3s var(--ease)}
 .tk-dots i.on{background:var(--acc)}
-.tk-t{font-variant-numeric:tabular-nums;color:var(--ink2)}
 .tk-state{margin:0 0 10px;min-height:2.9em;color:var(--ink);transition:opacity .35s var(--ease)}
 .tk-k{display:inline-block;margin-right:8px;padding:0 6px;border-radius:5px;background:var(--soft);color:var(--ink3);font-size:11.5px}
 .tk-caret{display:inline-block;width:7px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--acc);animation:tk-blink 1s steps(1) infinite}

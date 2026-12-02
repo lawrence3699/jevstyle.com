@@ -151,7 +151,7 @@ print(response.json()["answers"]["refund"]["noul"])  # probability of "yes"</pre
           <div class="card stat">
             <div class="card-label">Service status</div>
             <div class="status-line"><span class="status-dot" id="ov-status-dot" data-state="checking" aria-hidden="true"></span><span id="ov-status">Checking…</span></div>
-            <div class="card-foot">Model <code>jev-style-2b-decision-v4</code></div>
+            <div class="card-foot">Models <code>rwkv7-decision-2.9b</code> (default) · <code>jev-style-2b-decision-v4</code></div>
           </div>
           <div class="card stat">
             <div class="card-label">API keys</div>
@@ -219,6 +219,14 @@ print(response.json()["answers"]["refund"]["noul"])  # probability of "yes"</pre
               <p class="hint">Kept in this tab's memory only — never saved. Sent only to the JevStyle API.</p>
             </div>
             <div id="pg-form">
+              <div class="field">
+                <label for="pg-model">Model</label>
+                <select id="pg-model" autocomplete="off">
+                  <option value="">RWKV7-Decision-2.9B (default)</option>
+                  <option value="jev-style-2b-decision-v4">Jev-Style 2B v4</option>
+                </select>
+                <p class="hint">The default sends no <code>model</code> field. Jev-Style 2B v4 adds <code>"model": "jev-style-2b-decision-v4"</code> to the request. A <code>model</code> value typed in JSON is kept as typed until you choose one here.</p>
+              </div>
               <div class="sec-head">
                 <h2>Questions</h2>
                 <span class="muted" id="q-count"></span>
@@ -393,23 +401,30 @@ print(response.json()["answers"]["refund"]["noul"])  # probability of "yes"</pre
         </header>
         <div class="card">
           <h2>Limits</h2>
-          <p class="muted">There is currently no fixed per-account limit: no daily request count and no requests-per-minute cap. Capacity is shared by everyone using the hosted API, so when the server is busy a request gets <code>429</code> with a <code>Retry-After</code> header. Clients should wait that long and retry.</p>
+          <p class="muted">There is currently no fixed per-account limit: no daily request count and no requests-per-minute cap. Capacity is shared by everyone using the hosted API, so when the server is busy a request gets <code>429</code> with a <code>Retry-After</code> header. Clients should wait that long and retry. Both models, <code>rwkv7-decision-2.9b</code> (the default) and <code>jev-style-2b-decision-v4</code>, share that capacity and the same daily usage.</p>
           <div class="table-scroll">
             <table class="data-table limits-table" id="limits-table">
               <thead><tr><th scope="col">Model</th><th scope="col">Per-account limit</th><th scope="col">When capacity is busy</th><th scope="col" class="num">Input per request</th></tr></thead>
               <tbody>
                 <tr>
+                  <td><code class="model-id">rwkv7-decision-2.9b</code></td>
+                  <td>None fixed · shared capacity</td>
+                  <td><code>429</code> + <code>Retry-After</code>, then retry</td>
+                  <td class="num"><span id="l-tokens">16,000</span> tokens read</td>
+                </tr>
+                <tr>
                   <td><code class="model-id">jev-style-2b-decision-v4</code></td>
                   <td>None fixed · shared capacity</td>
                   <td><code>429</code> + <code>Retry-After</code>, then retry</td>
-                  <td class="num"><span id="l-tokens">8,000</span> tokens</td>
+                  <td class="num">8,000 tokens</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <ul class="fine-list">
             <li>Only successful requests show up in your usage; failed, rejected and timed-out requests are never charged.</li>
-            <li>A <code>429</code> means shared capacity is in use right now, not that your account hit a quota. Honour <code>Retry-After</code> and retry. Input over the token cap gets <code>413</code>.</li>
+            <li>A <code>429</code> means shared capacity is in use right now, not that your account hit a quota. Honour <code>Retry-After</code> and retry. Input over the token cap of the model that answers gets <code>413</code>.</li>
+            <li><code>rwkv7-decision-2.9b</code> reads each question twice, once per option order: its cap counts the state once plus every question's answer part in both option orders. Both models take at most 32,000 UTF-8 bytes and 64 questions per request.</li>
             <li>Up to <strong id="l-keys">3</strong> active API keys per account. Extra keys are for rotation, not extra capacity.</li>
           </ul>
         </div>
@@ -417,10 +432,26 @@ print(response.json()["answers"]["refund"]["noul"])  # probability of "yes"</pre
           <h2>Models</h2>
           <div class="model">
             <div class="model-head">
+              <code class="model-id">rwkv7-decision-2.9b</code>
+              <span class="tag">Free tier</span>
+              <span class="tag">Default</span>
+            </div>
+            <p class="muted">RWKV7-Decision-2.9B, published by RWKV-Agent-Lab and served from its GGUF Q5_K_M build, is the default model. It answers a request that has no <code>model</code> field, or whose <code>model</code> is a string other than the two ids here. The response's <code>model</code> field names the model that answered.</p>
+            <dl class="specs">
+              <div><dt>Input cap</dt><dd>16,000 tokens read per request</dd></div>
+              <div><dt>How input is counted</dt><dd>The state once, plus every question's answer part in both option orders</dd></div>
+              <div><dt>Question types</dt><dd class="types"><span><code>noul</code>yes / no</span><span><code>choice</code>pick one option</span><span><code>score</code>ordered scale</span></dd></div>
+              <div><dt>Output</dt><dd>Probabilities per question, no generated text</dd></div>
+              <div><dt>Endpoints</dt><dd><code>POST /v1/systemone</code><br /><code>GET /v1/models</code></dd></div>
+            </dl>
+            <a class="ext-link" href="https://huggingface.co/RWKV-Agent-Lab/RWKV7-Decision-2.9B" target="_blank" rel="noopener noreferrer">Model card on Hugging Face <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="model">
+            <div class="model-head">
               <code class="model-id">jev-style-2b-decision-v4</code>
               <span class="tag">Free tier</span>
             </div>
-            <p class="muted">Jev-Style Decision 2B v4 reads a state and answers typed decision questions in a single pass, returning calibrated probabilities instead of generated text.</p>
+            <p class="muted">Jev-Style Decision 2B v4, served from its GGUF Q4_K_M build, reads a state and answers typed decision questions in a single pass, returning calibrated probabilities instead of generated text. Select it with <code>"model": "jev-style-2b-decision-v4"</code>.</p>
             <dl class="specs">
               <div><dt>Context window</dt><dd>8,192 tokens</dd></div>
               <div><dt>Input cap</dt><dd>8,000 tokens per request</dd></div>

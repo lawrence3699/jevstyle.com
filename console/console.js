@@ -14,7 +14,9 @@
   var SERIES = ["var(--s1)", "var(--s2)", "var(--s3)"];
   var REVOKED_SERIES = "var(--s0)";
   var MAX_QUESTIONS = 64;
-  var MODEL_NAME = "jev-style-2b-decision-v4";
+  // A request that names no model is answered by the default model; the other model is selected by id.
+  var DEFAULT_MODEL = "rwkv7-decision-2.9b";
+  var JEV_MODEL = "jev-style-2b-decision-v4";
 
   var state = {
     me: null, verified: false, keys: [], allKeys: [], keysLoaded: false, maxKeys: 3, showRevoked: false,
@@ -782,6 +784,7 @@
     if (!u) return;
     // Capacity is shared and a busy server answers 429 + Retry-After, so no per-account request
     // numbers are shown: rpm_limit / rpm_mode / concurrency_* / daily_limit fields are ignored on purpose.
+    // input_token_soft_limit is the default model's cap.
     if (u.input_token_soft_limit) $("l-tokens").textContent = fmtInt(u.input_token_soft_limit);
   }
 
@@ -1151,8 +1154,12 @@
     if (!isObject(body)) throw new FormError("The request body must be a JSON object.");
     var qs = get(body, "questions");
     if (!isObject(qs)) throw new FormError("The request needs a \"questions\" object.");
-    var form = { state: "", stateRaw: undefined, questions: [], extra: [] };
-    entries(body).forEach(function (e) { if (e[0] !== "state" && e[0] !== "questions") form.extra.push(e); });
+    var form = { state: "", stateRaw: undefined, model: "", questions: [], extra: [] };
+    // Only the id the Model field offers becomes its choice; any other "model" value stays in the body as typed.
+    if (get(body, "model") === JEV_MODEL) form.model = JEV_MODEL;
+    entries(body).forEach(function (e) {
+      if (e[0] !== "state" && e[0] !== "questions" && !(e[0] === "model" && form.model)) form.extra.push(e);
+    });
     var state = get(body, "state");
     if (typeof state === "string") form.state = state;
     else if (state !== undefined && state !== null) form.stateRaw = state;
@@ -1319,6 +1326,7 @@
       return [name.trim() ? name : "question_" + (i + 1), new Ordered(out)];
     });
     var body = [["state", state], ["questions", new Ordered(questions)]];
+    if (form.model) body.unshift(["model", form.model]);
     form.extra.forEach(function (e) { body.push(e); });
     return new Ordered(body);
   }
@@ -1445,6 +1453,7 @@
     var n = pg.form.questions.length;
     $("q-count").textContent = n + " of " + MAX_QUESTIONS;
     $("q-add").disabled = n >= MAX_QUESTIONS;
+    $("pg-model").value = pg.form.model;
     renderStateBox();
     if (focus) focusField(focus.qi, focus.field, focus.i);
   }
@@ -1491,7 +1500,12 @@
     });
   }
   function loadTemplate(name) {
+    // Templates replace the questions and state; the chosen model stays.
+    var model = "";
+    if (pg.mode === "form") model = pg.form ? pg.form.model : "";
+    else try { if (JSON.parse($("pg-body").value).model === JEV_MODEL) model = JEV_MODEL; } catch (e) {}
     pg.form = fromBody(clone(TEMPLATES[name]));
+    pg.form.model = model;
     if (pg.mode === "json") $("pg-body").value = jsonText(buildBody(pg.form, "draft"), "  ");
     renderForm();
     setTemplate(name);
@@ -1649,6 +1663,11 @@
     edited();
   });
   $("pg-body").addEventListener("input", edited);
+  // Not edited(): a template keeps the model, so there is nothing to confirm.
+  $("pg-model").addEventListener("change", function () {
+    pg.form.model = this.value;
+    pg.form.extra = pg.form.extra.filter(function (e) { return e[0] !== "model"; });
+  });
 
   /* ---------- Playground: Form / JSON ---------- */
   function setMode(mode) {
@@ -1793,7 +1812,7 @@
   codeDialog.addEventListener("close", function () { resetCopyLabels(codeDialog); });
 
   /* ---------- Playground: run ---------- */
-  function friendly(status, data) {
+  function friendly(status, data, model) {
     var error = data && data.error;
     var limit = data && data.limit;
     var wait = data && data.retry_after_seconds;
@@ -1801,7 +1820,10 @@
     if (status === 400) return error === "ambiguous_key" ? "Send only one API key per request." : "The request was rejected as malformed.";
     if (status === 401) return "This API key is invalid or has been revoked. Copy an active key from the API keys page.";
     if (status === 403) return error === "email_verification_required" ? "Verify your email before using API keys." : "This request isn't allowed.";
-    if (status === 413) return "The input is too large. Keep the state and all questions under " + fmtInt(u.input_token_soft_limit || 8000) + " tokens (and 32,000 UTF-8 bytes).";
+    if (status === 413) {
+      if (model === JEV_MODEL) return "The input is too large. Keep the state and all questions under 8,000 tokens (and 32,000 UTF-8 bytes).";
+      return "The input is too large. RWKV7-Decision-2.9B counts the state once plus every question's answer part in both option orders: keep that under " + fmtInt(u.input_token_soft_limit || 16000) + " tokens (and the request under 32,000 UTF-8 bytes).";
+    }
     if (status === 422) {
       var where = data && Array.isArray(data.details) ? data.details.slice(0, 3).map(function (x) {
         return (x.path || []).filter(function (p) { return p !== "body"; }).join(" → ") || "body";
@@ -1845,7 +1867,7 @@
         var built = buildBody(pg.form, "run");
         text = jsonText(built, "");
         body = JSON.parse(text);
-        order = entries(built.pairs[1][1]).map(function (e) { return e[0]; });
+        order = keysOf(get(built, "questions"));
       } catch (e) {
         if (!(e instanceof FormError)) throw e;
         notice(msg, e.message, "err");
@@ -1886,7 +1908,7 @@
         loadUsage();
       } else {
         pickRes(resTabs[1]);
-        notice(msg, friendly(res.status, data), "err");
+        notice(msg, friendly(res.status, data, isObject(body) ? body.model : undefined), "err");
       }
     } catch (e) {
       showResult();
@@ -1966,7 +1988,7 @@
       box.appendChild(card);
     });
     if (result && result.usage && typeof result.usage.input_tokens === "number") {
-      $("pg-meta").textContent = fmtInt(result.usage.input_tokens) + " input tokens · model " + MODEL_NAME;
+      $("pg-meta").textContent = fmtInt(result.usage.input_tokens) + " input tokens · model " + (typeof result.model === "string" ? result.model : DEFAULT_MODEL);
     }
   }
 
