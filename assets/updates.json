@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-03",
+    "tag": "model",
+    "href": "https://huggingface.co/RWKV-Agent-Lab/RWKV7-Decision-2.9B",
+    "title": {
+      "en": "RWKV7-Decision-2.9B: the first decision model on RWKV-7",
+      "zh": "RWKV7-Decision-2.9B：第一个基于 RWKV-7 的决策模型"
+    },
+    "text": {
+      "en": "A full fine-tune of RWKV7-G1l 2.9B, published by RWKV-Agent-Lab under Apache-2.0, with PyTorch and GGUF (F16, Q8_0, Q6_K, Q5_K_M) downloads. Text only. Our own complete run of the Decision Index 0.3 public suite scores 47.04; the model has been submitted to the board and is not listed yet. Trained in part on soft labels from TypeSafe Jev 1.14 through its public API.",
+      "zh": "RWKV7-G1l 2.9B 全参数微调，由 RWKV-Agent-Lab 以 Apache-2.0 发布，提供 PyTorch 和 GGUF（F16、Q8_0、Q6_K、Q5_K_M）下载。仅支持文本。我们自己完整跑了一遍 Decision Index 0.3 公开套件，得分 47.04；已提交榜单，尚未上榜。训练中部分使用了通过 TypeSafe Jev 1.14 公开 API 得到的软标签。"
+    }
+  },
+  {
     "date": "2026-11-01",
     "tag": "package",
     "href": "https://github.com/lawrence3699/jev-style/releases/tag/v0.6.3",
