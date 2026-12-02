@@ -50,18 +50,18 @@
 
     <h1>Terms &amp; notices</h1>
     <h2>Independence</h2>
-    <p>This hosted API serves the open-weight Jev-Style-2B-Decision-v4 model. It is independent and <strong>not</strong> affiliated with, endorsed by, or operated by TypeSafe AI. Do not describe it as official TypeSafe / Jev hosting.</p>
+    <p>This hosted API serves two open-weight models: RWKV7-Decision-2.9B, published by RWKV-Agent-Lab, which is the default, and Jev-Style-2B-Decision-v4. Both were trained in part on soft labels distilled from TypeSafe Jev 1.14 via its public API. The service is independent and <strong>not</strong> affiliated with, endorsed by, or operated by TypeSafe AI. Do not describe it as official TypeSafe / Jev hosting.</p>
     <h2>Free tier</h2>
     <p>Limits may change. No SLA. There is currently no fixed per-account limit; capacity is shared, and a busy service returns 429 with Retry-After. Abuse, resale of access, or infrastructure attacks lead to key revocation.</p>
     <h2>People Search</h2>
     <p>People Search is free: up to 10 searches a day, up to 50 people per open-data search, and up to 500 rows when you screen your own list. Paid data sources are not open and nothing is charged. Search records stay in your account for up to 30 days and can be deleted earlier; see <a href="/privacy/">Privacy</a>.</p>
     <h2>Model &amp; licence</h2>
-    <p>Weights are Apache-2.0. Review the Hugging Face model card training-data notes before commercial use. The service does not guarantee your downstream compliance.</p>
+    <p>Weights are Apache-2.0. Review the training-data notes on the Hugging Face model cards (<a href="https://huggingface.co/RWKV-Agent-Lab/RWKV7-Decision-2.9B">RWKV7-Decision-2.9B</a>, <a href="https://huggingface.co/chaoliangUNSW/Jev-Style-2B-Decision-v4">2B v4</a>) before commercial use. The service does not guarantee your downstream compliance.</p>
     <h2>Privacy</h2>
     <p>Keys are stored hashed. Request text (state and questions) is not stored. Metadata such as time, status, and key ID is logged for rate limits and security. Do not submit secrets or government IDs in <code>state</code>. See <a href="/privacy/">Privacy</a>.</p>
     <p>Public pages of this website (not Console or sign-in pages) count page views with Cloudflare Web Analytics, which sets no cookies and does not see API requests.</p>
     <h2>Decisions only</h2>
-    <p>The model scores options you provide. It does not generate free-form text or take actions.</p>
+    <p>The models score options you provide. They do not generate free-form text or take actions.</p>
   </main>
 
   <script>

@@ -4,7 +4,7 @@ Source of the JevStyle website, published with GitHub Pages: every push to `main
 
 ## Build
 
-`index.html` is both the homepage source and a build product. Copy lives in `scripts/prerender_home.py` (translations), `scripts/site_chrome.py` (header and footer), `scripts/build_site.py` (catalogue and company pages) and `assets/project-facts.json` (shared facts), so edit those rather than the generated pages. The homepage script and stylesheet are `assets/home.js` and `assets/home.css`.
+`index.html` is both the homepage source and a build product. Copy lives in `scripts/prerender_home.py` (translations), `scripts/site_chrome.py` (header and footer), `scripts/build_site.py` (catalogue and company pages), `scripts/hosted_api.py` (hosted API model sentences) and `assets/project-facts.json` (shared facts), so edit those rather than the generated pages. The homepage script and stylesheet are `assets/home.js` and `assets/home.css`.
 
 After changing data or copy, run the same checks as CI:
 

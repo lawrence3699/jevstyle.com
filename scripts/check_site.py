@@ -141,6 +141,15 @@ def main():
     assert 'https://jevstyle.com/benchmarks/' in (ROOT/'llms.txt').read_text()
     assert 'https://jevstyle.com/models/compare/' in (ROOT/'llms.txt').read_text()
     assert 'Live:</strong>' not in (ROOT/'api/index.html').read_text()
+    # Hand-edited pages and the homepage strings repeat each hosted model's id and input cap; they must agree with project-facts.json.
+    for model in FACTS['hostedApi']['models']:
+        for rel in ('api/index.html', 'api/endpoints.html', 'api/limits.html', 'console/index.html', 'assets/home.js'):
+            source = re.sub(r'<section id="service-status".*?</section>', '', (ROOT/rel).read_text(), flags=re.S)
+            assert model['id'] in source and f"{model['inputTokenLimit']:,}" in source, f"{rel}: {model['id']} or its input cap is out of date"
+    # The default model is also written by hand: the console's constant and the response example for a request without "model".
+    default_id = FACTS['hostedApi']['defaultModelId']
+    assert f'var DEFAULT_MODEL = "{default_id}";' in (ROOT/'console/console.js').read_text(), 'console/console.js: DEFAULT_MODEL is not the hosted default model'
+    assert f'"model": "{default_id}",\n  "answers"' in (ROOT/'api/index.html').read_text(),'api/index.html: the response example does not name the hosted default model'
     for path in (ROOT/'index.html',ROOT/'zh/index.html'):
         source = path.read_text()
         assert 'data-v="0.04 s"' not in source

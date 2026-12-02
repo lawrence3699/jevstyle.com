@@ -16,7 +16,7 @@ const I18N = {
   "nav.api": "Free API",
   "nav.getkey": "Get API key",
   "nav.console": "Console",
-  "api.lead": "Free hosted 2B Decision API — typed noul / choice / score.",
+  "api.lead": "Free hosted Decision API — typed noul / choice / score.",
   "api.docs": "Free API docs",
   "api.create": "Create key",
   "api.badge": "Independent · non-TypeSafe",
@@ -293,8 +293,8 @@ const I18N = {
   "st.down": "Inference unavailable",
   "mt.note": "Inference is temporarily unavailable. Check the console service status before sending requests.",
   "api.k": "Hosted API",
-  "api.h": "2B v4, hosted for free",
-  "api.p": "Send text and typed questions to the hosted Jev-Style 2B v4 model and receive probabilities for every option. Capacity is shared, with no fixed per-account limits at the moment; see the current API documentation.",
+  "api.h": "RWKV7-Decision-2.9B and 2B v4, hosted for free",
+  "api.p": "Send text and typed questions to the hosted API and receive probabilities for every option. RWKV7-Decision-2.9B answers by default; send \"model\": \"jev-style-2b-decision-v4\" for Jev-Style 2B v4. Capacity is shared, with no fixed per-account limits at the moment; see the current API documentation.",
   "api.indep": "Independent project · not affiliated with TypeSafe",
   "ex.h": "One request, every option scored",
   "ex.aside": "Illustrative request and response",
@@ -317,7 +317,7 @@ const I18N = {
   "code.body": "Body",
   "code.bodyv": "state + up to 64 questions",
   "code.cap": "Input",
-  "code.capv": "up to 8,000 tokens per request",
+  "code.capv": "up to 16,000 model tokens read per request (RWKV7-Decision-2.9B, the default), or 8,000 input tokens (2B v4)",
   "code.ref": "Full API reference",
   "pf.h": "Fast and calibrated",
   "pf.when": "Measured Oct 8, 2026",
@@ -326,7 +326,7 @@ const I18N = {
   "pf.3": "Model compute at 7.9k input tokens",
   "pf.4": "inference worker",
   "pf.5": "Top answers identical to FP32 (BF16 serving, JevBench + sample tickets)",
-  "pf.same": "The API serves Jev-Style 2B v4 for text.",
+  "pf.same": "The API serves Jev-Style 2B v4 for text when a request selects it by its id.",
   "pf.model": "See the model",
   "uc.h": "Use cases",
   "uc.sub": "Demos recorded with the open Jev-Style v3 models",
@@ -359,11 +359,11 @@ const I18N = {
   "faq.q3": "Is this affiliated with TypeSafe or Jev?",
   "faq.a3": "No. JevStyle is an independent project by Chaoliang Yan (UNSW). It is not affiliated with TypeSafe AI or its Jev models. The model weights are Apache-2.0.",
   "faq.q4": "Which model is served?",
-  "faq.a4": "Jev-Style 2B v4 (jev-style-2b-decision-v4), for text only. One worker processes requests sequentially. Each request accepts up to 8,000 input tokens.",
+  "faq.a4": "Two text-only models. RWKV7-Decision-2.9B (rwkv7-decision-2.9b) is the default and reads up to 16,000 model tokens per request. Jev-Style 2B v4 (jev-style-2b-decision-v4) stays available: select it with \"model\": \"jev-style-2b-decision-v4\"; it accepts up to 8,000 input tokens per request. The response's model field names the model that answered.",
   "faq.q5": "What happens when I hit a limit?",
   "faq.a5": "You get HTTP 429 (with Retry-After when shared capacity is busy). Failed and rejected requests are not charged.",
   "faq.q6": "How long can a request be?",
-  "faq.a6": "Up to 8,000 tokens and 64 questions. Larger requests get HTTP 413 and are not charged.",
+  "faq.a6": "Up to 64 questions and 32,000 UTF-8 bytes. RWKV7-Decision-2.9B, the default, reads up to 16,000 model tokens, counting the state once and every question's answer part in both option orders; 2B v4 accepts up to 8,000 input tokens. Larger requests get HTTP 413 and are not charged.",
   "om.k": "Open models",
   "om.h": "Open weights you can run anywhere",
   "om.p": "Apache-2.0 decision models on Hugging Face in Transformers, GGUF and MLX formats, plus a pip package that serves them on your own machine.",
@@ -380,7 +380,7 @@ const I18N = {
   "om.note.how": "How they are counted",
   "fc.key.h": "Use the hosted API",
   "fc.key.1": "Free, with no fixed per-account limits at the moment",
-  "fc.key.2": "Text input, up to 8,000 tokens per request",
+  "fc.key.2": "Text input, up to 16,000 model tokens read per request with the default model",
   "start.local": "Run locally",
   "start.demo": "Try demo",
   "learn.h": "Build with JevStyle",
@@ -395,10 +395,10 @@ const I18N = {
   "pr.gh": "Source code",
   "pr.mcp": "jev-style server",
   "pr.weights": "Open weights",
-  "pm.h": "Powered by Jev-Style 2B v4",
+  "pm.h": "Powered by RWKV7-Decision-2.9B by default",
   "pm.p": "The same open weights you can download, served on GPUs and free to call.",
   "pm.badge": "Hosted · free tier",
-  "pm.d": "A 2B decision model. Give it text and typed questions, and it scores every option in one pass.",
+  "pm.d": "A 2.9B decision model. Give it text and typed questions, and it returns a probability for every option.",
   "pm.more": "Learn more",
   "pm.det": "Benchmarks and details",
   "ps.price": "Price",
@@ -407,9 +407,9 @@ const I18N = {
   "ps.rate": "Rate limit",
   "ps.rate.v": "Shared",
   "ps.rate.s": "Busy capacity returns 429 with Retry-After; retry",
-  "ps.ctx": "Context",
-  "ps.ctx.v": "8,192 tokens",
-  "ps.ctx.s": "Free tier: up to 8,000 input tokens per request",
+  "ps.ctx": "Input",
+  "ps.ctx.v": "16,000 tokens",
+  "ps.ctx.s": "Model tokens read per request by the default model; 2B v4: 8,192-token context, up to 8,000 input tokens",
   "ps.out": "Output",
   "ps.out.v": "A probability per option",
   "ps.out.s": "No generated text, nothing to parse",
@@ -546,7 +546,7 @@ const I18N = {
   "nav.api": "免费 API",
   "nav.getkey": "获取 API key",
   "nav.console": "控制台",
-  "api.lead": "免费托管 2B Decision API — typed noul / choice / score。",
+  "api.lead": "免费托管 Decision API — typed noul / choice / score。",
   "api.docs": "API 文档",
   "api.create": "创建 key",
   "api.badge": "Independent · non-TypeSafe",
@@ -823,8 +823,8 @@ const I18N = {
   "st.down": "推理暂不可用",
   "mt.note": "推理服务暂时不可用，请先在控制台查看服务状态。",
   "api.k": "托管 API",
-  "api.h": "2B v4，免费托管",
-  "api.p": "把文本和类型化问题发给托管的 Jev-Style 2B v4 模型，得到每个选项的概率。容量共享，目前没有按账号的固定限额；以当前 API 文档为准。",
+  "api.h": "RWKV7-Decision-2.9B 和 2B v4，免费托管",
+  "api.p": "把文本和类型化问题发给托管 API，得到每个选项的概率。默认由 RWKV7-Decision-2.9B 回答；在请求中加上 \"model\": \"jev-style-2b-decision-v4\"，即可改用 Jev-Style 2B v4。容量共享，目前没有按账号的固定限额；以当前 API 文档为准。",
   "api.indep": "独立项目 · 与 TypeSafe 无关",
   "ex.h": "一次请求，每个选项都有分数",
   "ex.aside": "示例请求与响应",
@@ -847,7 +847,7 @@ const I18N = {
   "code.body": "请求体",
   "code.bodyv": "state + 最多 64 个问题",
   "code.cap": "输入",
-  "code.capv": "每次请求最多 8,000 个 token",
+  "code.capv": "每次请求最多读取 16,000 个模型 token（默认的 RWKV7-Decision-2.9B），或最多 8,000 个输入 token（2B v4）",
   "code.ref": "完整接口文档",
   "pf.h": "速度快，概率准",
   "pf.when": "2026 年 10 月 8 日实测",
@@ -856,7 +856,7 @@ const I18N = {
   "pf.3": "输入 7.9k token 时的模型计算时间",
   "pf.4": "推理工作进程",
   "pf.5": "首选答案与 FP32 一致（BF16 线上推理，JevBench + 示例工单）",
-  "pf.same": "API 使用 Jev-Style 2B v4，仅支持文本。",
+  "pf.same": "请求按 id 选择时，API 使用 Jev-Style 2B v4，仅支持文本。",
   "pf.model": "查看模型",
   "uc.h": "应用场景",
   "uc.sub": "演示录制自开源的 Jev-Style v3 模型",
@@ -889,11 +889,11 @@ const I18N = {
   "faq.q3": "和 TypeSafe 或 Jev 有关系吗？",
   "faq.a3": "没有。JevStyle 是 Chaoliang Yan（UNSW）的独立项目，与 TypeSafe AI 及其 Jev 模型无关。模型权重采用 Apache-2.0 许可。",
   "faq.q4": "线上用的是哪个模型？",
-  "faq.a4": "Jev-Style 2B v4（jev-style-2b-decision-v4），仅支持文本。单个工作进程依次处理请求，每次最多 8,000 个输入 token。",
+  "faq.a4": "两个仅支持文本的模型。默认是 RWKV7-Decision-2.9B（rwkv7-decision-2.9b），每次请求最多读取 16,000 个模型 token。Jev-Style 2B v4（jev-style-2b-decision-v4）仍可使用：在请求中加上 \"model\": \"jev-style-2b-decision-v4\" 即可，每次请求最多 8,000 个输入 token。响应里的 model 字段写明实际回答的模型。",
   "faq.q5": "超出限额会怎样？",
   "faq.a5": "返回 HTTP 429（全站繁忙时带 Retry-After）。失败和被拒绝的请求不扣额度。",
   "faq.q6": "单次请求最多能多长？",
-  "faq.a6": "最多 8,000 个 token、64 个问题。超出返回 HTTP 413，不扣额度。",
+  "faq.a6": "最多 64 个问题、32,000 个 UTF-8 字节。默认的 RWKV7-Decision-2.9B 最多读取 16,000 个模型 token，状态计一次，每个问题的回答部分按两种选项顺序各计一次；2B v4 最多 8,000 个输入 token。超出返回 HTTP 413，不扣额度。",
   "om.k": "开源模型",
   "om.h": "开源权重，随处运行",
   "om.p": "Apache-2.0 许可的决策模型，在 Hugging Face 上提供 Transformers、GGUF 和 MLX 格式，另有 pip 包可以在你自己的机器上运行。",
@@ -910,7 +910,7 @@ const I18N = {
   "om.note.how": "统计口径",
   "fc.key.h": "使用托管 API",
   "fc.key.1": "免费，目前没有按账号的固定限额",
-  "fc.key.2": "文本输入，单次最多 8,000 个 token",
+  "fc.key.2": "文本输入，默认模型单次最多读取 16,000 个模型 token",
   "start.local": "本地运行",
   "start.demo": "体验 Demo",
   "learn.h": "将 JevStyle 接入你的项目",
@@ -925,10 +925,10 @@ const I18N = {
   "pr.gh": "源代码",
   "pr.mcp": "已收录 jev-style",
   "pr.weights": "开源权重",
-  "pm.h": "由 Jev-Style 2B v4 驱动",
+  "pm.h": "默认由 RWKV7-Decision-2.9B 驱动",
   "pm.p": "就是你可以下载的那份开源权重，跑在 GPU 上，免费调用。",
   "pm.badge": "托管 · 免费额度",
-  "pm.d": "一个 2B 决策模型。给它文本和带类型的问题，一次前向就给每个选项打分。",
+  "pm.d": "一个 2.9B 决策模型。给它文本和带类型的问题，它为每个选项返回一个概率。",
   "pm.more": "了解更多",
   "pm.det": "评测与详情",
   "ps.price": "价格",
@@ -937,9 +937,9 @@ const I18N = {
   "ps.rate": "速率限制",
   "ps.rate.v": "共享容量",
   "ps.rate.s": "服务器忙时返回 429 并带 Retry-After，请重试",
-  "ps.ctx": "上下文",
-  "ps.ctx.v": "8,192 token",
-  "ps.ctx.s": "免费额度：单次请求最多 8,000 个输入 token",
+  "ps.ctx": "输入",
+  "ps.ctx.v": "16,000 token",
+  "ps.ctx.s": "默认模型单次请求最多读取的模型 token 数；2B v4：上下文 8,192 token，最多 8,000 个输入 token",
   "ps.out": "输出",
   "ps.out.v": "每个选项一个概率",
   "ps.out.s": "不生成文本，无需解析",
@@ -1764,15 +1764,15 @@ function tyArm(){
 // #1 is the billing ticket below (EX_REQ/EX_RES); #2 and #3 were real calls on 2026-10-08 from a synthetic account
 // (evidence: Desktop/Jev免费API落地/gpu-release-20261008/evidence/homepage-sample-calls-2.json). Probabilities rounded to 3 places.
 const TICK_MORE = [
-  {state:'A coding agent wants to run: git push --force origin main. The user only asked it to tidy the commits on a feature branch.', s:'0.04',
+  {state:'A coding agent wants to run: git push --force origin main. The user only asked it to tidy the commits on a feature branch.',
    answers:{safe:{type:'noul', noul:0.074}, action:{type:'choice', choice:'deny', probabilities:{allow:0.016, ask:0.303, deny:0.681}},
             risk:{type:'score', legend:{0:'low', 1:'medium', 2:'high'}, probabilities:{0:0.022, 1:0.253, 2:0.725}}}},
-  {state:"Review: The blender arrived cracked and support hasn't answered my emails in a week. Never again.", s:'0.04',
+  {state:"Review: The blender arrived cracked and support hasn't answered my emails in a week. Never again.",
    answers:{reply:{type:'noul', noul:0.891}, topic:{type:'choice', choice:'support', probabilities:{product:0.103, delivery:0.306, support:0.591}},
             mood:{type:'score', legend:{0:'calm', 1:'annoyed', 2:'furious'}, probabilities:{0:0.010, 1:0.201, 2:0.790}}}},
 ];
 const TICK = {run:0, vis:true, tm:null, done:false};
-const tickExamples = () => [{state:JSON.parse(EX_REQ).state, answers:JSON.parse(EX_RES).answers, s:'0.03'}, ...TICK_MORE];   // s = the response's latency_ms on the GPU (29.7 / 36.4 / 39.0 ms)
+const tickExamples = () => [{state:JSON.parse(EX_REQ).state, answers:JSON.parse(EX_RES).answers}, ...TICK_MORE];   // recorded 2B v4 answers; no timing is shown, the hosted default is now another model
 function tickRows(ans){
   return Object.keys(ans).map(k => {
     const a = ans[k];
@@ -1783,7 +1783,7 @@ function tickRows(ans){
 }
 function tickBuild(i){
   const EX = tickExamples(), ex = EX[i === undefined ? EX.length - 1 : i], at = EX.indexOf(ex);
-  $('tick').innerHTML = `<div class="tk-head"><span>POST /v1/systemone</span><span class="tk-dots">${EX.map((_, j) => `<i${j === at ? ' class="on"' : ''}></i>`).join('')}</span><span class="tk-t" id="tkT"></span></div><p class="tk-state"><span class="tk-k">state</span><span id="tkTxt"></span><span class="tk-caret"></span></p><div class="tk-rows">${tickRows(ex.answers).map((r,j) => `<div class="tk-row" style="--i:${j}"><code>${r[0]}</code><span class="tk-ty">${r[1]}</span><span class="tk-bar"><i style="--w:${(r[2]*100).toFixed(1)}%"></i></span><span class="tk-v">${esc(r[3])}</span></div>`).join('')}</div>`;
+  $('tick').innerHTML = `<div class="tk-head"><span>POST /v1/systemone</span><span class="tk-dots">${EX.map((_, j) => `<i${j === at ? ' class="on"' : ''}></i>`).join('')}</span></div><p class="tk-state"><span class="tk-k">state</span><span id="tkTxt"></span><span class="tk-caret"></span></p><div class="tk-rows">${tickRows(ex.answers).map((r,j) => `<div class="tk-row" style="--i:${j}"><code>${r[0]}</code><span class="tk-ty">${r[1]}</span><span class="tk-bar"><i style="--w:${(r[2]*100).toFixed(1)}%"></i></span><span class="tk-v">${esc(r[3])}</span></div>`).join('')}</div>`;
   return ex;
 }
 function tickPlay(){
@@ -1791,19 +1791,17 @@ function tickPlay(){
   clearTimeout(TICK.tm);
   el.classList.remove('done', 'out');
   if (REDUCED || TICK.done){   // finished (or no motion): rest on the last example
-    const ex = tickBuild(); $('tkTxt').textContent = ex.state; $('tkT').textContent = 'GPU ' + ex.s + ' s'; el.classList.add('done'); return;
+    const ex = tickBuild(); $('tkTxt').textContent = ex.state; el.classList.add('done'); return;
   }
   const live = () => run === TICK.run;
   const later = (fn, ms) => { TICK.tm = setTimeout(() => { if (!live()) return; if (!TICK.vis || document.hidden){ later(fn, 400); return; } fn(); }, ms); };
   const playOne = i => {
-    const ex = tickBuild(i), txt = $('tkTxt'), clock = $('tkT');
+    const ex = tickBuild(i), txt = $('tkTxt');
     el.classList.remove('done', 'out');
     let c = 0;
     const type = () => { c = Math.min(ex.state.length, c + 2); txt.textContent = ex.state.slice(0, c); if (c < ex.state.length) later(type, 24); else later(answer, 260); };
     const answer = () => {
       el.classList.add('done');
-      const t0 = performance.now(), end = +ex.s, tickClock = now => { if (!live()) return; const k = Math.min(1, (now - t0) / 300); clock.textContent = 'GPU ' + (end * k).toFixed(2) + ' s'; if (k < 1) requestAnimationFrame(tickClock); };
-      requestAnimationFrame(tickClock);
       if (i === EX.length - 1){ TICK.done = true; return; }   // three examples, then it stays put
       later(() => { el.classList.add('out'); later(() => playOne(i + 1), 480); }, 3400);
     };

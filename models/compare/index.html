@@ -66,7 +66,7 @@ jev-style serve --release 0.8b</code></pre>
 <div class="code-label"><span>bash</span></div><pre><code class="language-bash">python -m pip install "jev-style[torch]"
 jev-style serve --release 2b-v4 --backend torch</code></pre>
 <p>The first run downloads the model. Once the server is ready, open <a href="http://127.0.0.1:8765">the local Playground</a>. To compare releases, keep your input set and decision definitions fixed, use separate ports, and follow the <a href="/guides/decision-evaluation/">evaluation guide</a>.</p>
-<p>The hosted API is a separate service with its own available model, input cap, and service status. Do not apply these local limits to it; consult <a href="/api/">API documentation</a>.</p></section>
+<p>The hosted API is a separate service with its own available models (RWKV7-Decision-2.9B by default, and 2B v4), input caps, and service status. Do not apply these local limits to it; consult <a href="/api/">API documentation</a>.</p></section>
 <section id="questions" aria-labelledby="questions-heading"><h2 id="questions-heading">Model selection questions</h2>
 <h3>Can I use JevStyle offline?</h3><p>Local inference can run without sending decision inputs to a hosted model after the required package, weights, and runtime files have been downloaded. The browser demo and hosted API are separate online services.</p>
 <h3>Is a 0.53 GB file the total memory requirement?</h3><p>No. It is the 0.8B Q4_K_M GGUF weight file. Runtime memory is larger and depends on the backend and input. The default package setup does not necessarily choose that file.</p>

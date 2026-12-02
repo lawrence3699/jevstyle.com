@@ -10,14 +10,33 @@
   "linkedin": "https://www.linkedin.com/in/chaoliang-yan-a7061a370/",
   "discussions": "https://github.com/lawrence3699/jev-style/discussions",
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
-  "reviewed": "2026-11-05",
+  "reviewed": "2026-12-03",
   "hostedApi": {
     "status": "operational",
-    "model": "Jev-Style Decision 2B v4",
-    "modelId": "jev-style-2b-decision-v4",
-    "contextTokens": 8192,
-    "inputTokenLimit": 8000,
     "textOnly": true,
+    "defaultModelId": "rwkv7-decision-2.9b",
+    "models": [
+      {
+        "id": "rwkv7-decision-2.9b",
+        "name": "RWKV7-Decision-2.9B",
+        "default": true,
+        "contextTokens": null,
+        "inputTokenLimit": 16000,
+        "quantization": "Q5_K_M",
+        "modelCard": "https://huggingface.co/RWKV-Agent-Lab/RWKV7-Decision-2.9B",
+        "publisher": "RWKV-Agent-Lab"
+      },
+      {
+        "id": "jev-style-2b-decision-v4",
+        "name": "Jev-Style 2B v4",
+        "default": false,
+        "contextTokens": 8192,
+        "inputTokenLimit": 8000,
+        "quantization": "Q4_K_M",
+        "modelCard": "https://huggingface.co/chaoliangUNSW/Jev-Style-2B-Decision-v4",
+        "publisher": "chaoliangUNSW"
+      }
+    ],
     "statusReviewed": "2026-11-12",
     "healthUrl": "https://api.jevstyle.com/healthz",
     "limitsPolicy": "The public fair-use policy has no fixed daily or per-minute request quota per account. Capacity is shared. When capacity is busy, retry HTTP 429 after the Retry-After interval."
@@ -50,6 +69,6 @@
   "latest2bModel": "Jev-Style-2B-Decision-v4",
   "latest2bReleased": "2026-10-27",
   "defaultTextModel": "Jev-Style-0.8B-Decision-v3",
-  "trainingProvenance": "Jev-Style 2B v4 was trained in part on soft labels distilled from TypeSafe Jev 1.14 through its public API. JevStyle is maintained independently by Chaoliang Yan, with no TypeSafe affiliation or endorsement. The package does not bundle raw teacher-response datasets; that packaging detail does not negate the use of teacher outputs in training.",
+  "trainingProvenance": "Jev-Style 2B v4 and RWKV7-Decision-2.9B were each trained in part on soft labels distilled from TypeSafe Jev 1.14 through its public API. JevStyle is maintained independently by Chaoliang Yan, with no TypeSafe affiliation or endorsement. The package does not bundle raw teacher-response datasets; that packaging detail does not negate the use of teacher outputs in training.",
   "localInstallGuide": "https://jevstyle.com/guides/run-locally/"
 }
