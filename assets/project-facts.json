@@ -12,7 +12,7 @@
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "reviewed": "2026-12-03",
   "hostedApi": {
-    "status": "operational",
+    "status": "maintenance",
     "textOnly": true,
     "defaultModelId": "rwkv7-decision-2.9b",
     "models": [
@@ -37,7 +37,7 @@
         "publisher": "chaoliangUNSW"
       }
     ],
-    "statusReviewed": "2026-11-12",
+    "statusReviewed": "2026-12-18",
     "healthUrl": "https://api.jevstyle.com/healthz",
     "limitsPolicy": "The public fair-use policy has no fixed daily or per-minute request quota per account. Capacity is shared. When capacity is busy, retry HTTP 429 after the Retry-After interval."
   },

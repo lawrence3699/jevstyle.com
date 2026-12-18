@@ -14,6 +14,8 @@ import json
 import re
 import subprocess
 
+import site_chrome
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'index.html'
 HOME_JS = ROOT / 'assets/home.js'
@@ -109,6 +111,8 @@ def main():
     translations['zh'].update({'news.h':'最新动态', 'news.all':'全部更新', 'uc.all':'全部场景', 'bench.all':'完整评测', 'final.h':'从一个判断开始', 'final.models':'查看模型', 'f.contact':'联系我们', 'nav.about':'关于我们'})
     translations['en'].update({'title3':'Local Text Classification and AI Routing in Python | JevStyle', 'h3.title':'Local classification and routing for AI agents', 'h3.sub':'Small open models that score your options in one call. Run them yourself, or use the free API.', 'h3.meta':'Classify text, route requests, and score fixed choices in Python. Use the free hosted API, or run small open models on CPU, CUDA, or Apple silicon.'})
     translations['zh'].update({'title3':'Python 本地文本分类与 AI 路由模型 | JevStyle', 'h3.title':'AI Agent 的本地分类与路由', 'h3.sub':'小型开放模型，一次调用给每个选项打分。可本地运行，也可用免费 API。', 'h3.meta':'在 Python 中完成文本分类、请求路由和固定选项评分。可用免费托管 API，也可在 CPU、CUDA 与 Apple silicon 上运行小型开源模型。'})
+    for code in ('en', 'zh'):
+        translations[code]['mt.note'] = site_chrome.REPAIR_NOTE[code]
     script = re.sub(r'const I18N = .*?;\s*let lang', lambda _: 'const I18N = '+json.dumps(translations, ensure_ascii=False, indent=1)+';\nlet lang', script, count=1, flags=re.S)
     HOME_JS.write_text(script)
     versions = {'js': asset_version(HOME_JS), 'css': asset_version(HOME_CSS)}

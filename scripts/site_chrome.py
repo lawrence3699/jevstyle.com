@@ -46,6 +46,23 @@ LABELS = {
     },
 }
 
+# Shown on the homepages, API docs, console, sign-in pages and People Search while hostedApi.status is "maintenance".
+REPAIR_NOTE = {
+    'en': 'The API service is under repair. Sign-in and API calls are unavailable for now. The open models can still be downloaded from Hugging Face.',
+    'zh': 'API 服务正在维修，登录和调用暂时不可用。开源模型仍可在 Hugging Face 下载使用。',
+}
+NOTE_STYLE = 'margin:0 0 20px;padding:10px 14px;border:1px solid rgba(217,119,6,.45);border-radius:10px;background:rgba(217,119,6,.10);font-size:14px;line-height:1.55;text-align:left'
+
+
+def repair_bar(lang):
+    """Homepage bar; home.js hides it again once the health endpoint reports ready."""
+    return f'<div class="maint" role="status"><span data-i18n="mt.note">{REPAIR_NOTE[lang]}</span></div>'
+
+
+def repair_card(flat=False):
+    """Bilingual note for pages that exist only in English; flat sits flush above a full-height app."""
+    style = NOTE_STYLE + (';margin:0;border-width:0 0 1px;border-radius:0' if flat else '')
+    return f'<div role="status" style="{style}">{REPAIR_NOTE["en"]}<br><span lang="zh-CN">{REPAIR_NOTE["zh"]}</span></div>'
 
 def link(href, text, attrs=''):
     return f'<a href="{href}"{attrs}>{text}</a>'

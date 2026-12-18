@@ -76,7 +76,7 @@ def service_status_section():
     date = datetime.date.fromisoformat(api['statusReviewed']).strftime('%-d %B %Y')
     observed = {'operational': 'the public health endpoint reported ready for inference',
                 'degraded': 'the hosted API was degraded; requests may fail or wait',
-                'maintenance': 'the hosted API was down for maintenance'}[api['status']]
+                'maintenance': 'the hosted API was unavailable and under repair'}[api['status']]
     return (f'<section id="service-status" aria-labelledby="service-status-heading"><h2 id="service-status-heading">Hosted API status and local installation</h2>'
             f'<p><strong>Checked {date}: {observed}.</strong> This is a dated observation, not a permanent uptime claim or an end-to-end inference test. <a href="{api["healthUrl"]}">Check live health</a> for a new observation.</p>'
             f'<p data-service-health role="status">Live health has not been checked in this page session.</p>'
@@ -245,12 +245,31 @@ def apply_growth_chrome(path, url_path):
     path.write_text(doc)
 
 
+REPAIR_PAGES = {  # page -> the tag the repair note follows
+    **{rel: '<main class="content">' for rel in API_PAGES if rel != 'api/terms.html'},
+    'console/index.html': '<main class="content" id="content">',
+    'login/index.html': '<div class="card">',
+    'register/index.html': '<div class="card">',
+    'tools/people-search/index.html': '<body>',
+}
+
+
+def repair_note(doc, anchor, note, before=False):
+    """Write the repair note next to anchor while hostedApi.status is maintenance; otherwise remove it."""
+    doc = re.sub(r'<!--chrome:repair-->.*?<!--/chrome:repair-->', '', doc, flags=re.S)
+    if FACTS['hostedApi']['status'] != 'maintenance':
+        return doc
+    assert doc.count(anchor) == 1, anchor
+    block = '<!--chrome:repair-->' + note + '<!--/chrome:repair-->'
+    return doc.replace(anchor, block + anchor if before else anchor + block, 1)
+
 def apply_home_chrome(path, lang):
     doc = path.read_text()
     url_path = '/zh/' if lang == 'zh' else '/'
     doc = swap(doc, 'nav', r'<nav class="nav" aria-label="Primary">.*?</nav>', chrome.home_nav(lang))
     doc = swap(doc, 'mobile-nav', r'<nav aria-label="Mobile">.*?</nav>', chrome.home_mobile_nav(lang))
     doc = swap(doc, 'footer', r'<footer class="wrap foot">.*?</footer>', chrome.site_footer(lang, url_path, 'foot'))
+    doc = repair_note(doc, '<header class="hdr" id="hdr">', chrome.repair_bar(lang), before=True)
     path.write_text(doc)
 
 
@@ -304,6 +323,9 @@ def main():
         apply_growth_chrome(ROOT / name / 'index.html', '/' + name + '/')
     for rel in API_PAGES:
         apply_api_chrome(ROOT / rel)
+    for rel, anchor in REPAIR_PAGES.items():
+        path = ROOT / rel
+        path.write_text(repair_note(path.read_text(), anchor, chrome.repair_card(flat=anchor == '<body>')))
     for rel in ('use-cases/support-ticket-classification', 'use-cases/local-llm-routing', 'use-cases/local-vision-decisions', 'guides/claude-code-guard'):
         apply_next_step(ROOT / rel / 'index.html')
     apply_home_chrome(ROOT / 'index.html', 'en')

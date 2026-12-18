@@ -146,6 +146,10 @@ def main():
         for rel in ('api/index.html', 'api/endpoints.html', 'api/limits.html', 'console/index.html', 'assets/home.js'):
             source = re.sub(r'<section id="service-status".*?</section>', '', (ROOT/rel).read_text(), flags=re.S)
             assert model['id'] in source and f"{model['inputTokenLimit']:,}" in source, f"{rel}: {model['id']} or its input cap is out of date"
+    # The repair note is on every page that needs the hosted API exactly while the status says maintenance.
+    down = FACTS['hostedApi']['status'] == 'maintenance'
+    for rel in ('index.html', 'zh/index.html', 'api/index.html', 'console/index.html', 'login/index.html', 'register/index.html', 'tools/people-search/index.html'):
+        assert (ROOT/rel).read_text().count('<!--chrome:repair-->') == int(down), f'{rel}: repair note does not match hostedApi.status'
     # The default model is also written by hand: the console's constant and the response example for a request without "model".
     default_id = FACTS['hostedApi']['defaultModelId']
     assert f'var DEFAULT_MODEL = "{default_id}";' in (ROOT/'console/console.js').read_text(), 'console/console.js: DEFAULT_MODEL is not the hosted default model'
