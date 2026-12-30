@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-29",
+    "tag": "model",
+    "href": "https://huggingface.co/RWKV-Agent-Lab/RWKV7-Decision-2.9B#speed",
+    "title": {
+      "en": "RWKV7-Decision-2.9B v1.1: about five times faster on one GPU",
+      "zh": "RWKV7-Decision-2.9B v1.1：单卡上快约 5 倍"
+    },
+    "text": {
+      "en": "The PyTorch download has a new low-latency reader. On an NVIDIA L4 the median time per request on the 231 public JevBench items went from 342 ms to 66 ms, and on a T4 from 409 ms to 138 ms, in our own measurements. The weights are unchanged and the answers on those items are the same. Download the repository again to use it; the first version remains available as the tag v1.0. The GGUF files and the hosted API use a different runtime and are not part of this update.",
+      "zh": "PyTorch 版换上了新的低延迟读取程序。我们自己实测：231 道公开 JevBench 题，单次请求耗时的中位数在 NVIDIA L4 上从 342 毫秒降到 66 毫秒，在 T4 上从 409 毫秒降到 138 毫秒。权重没有改动，这些题的答案也都相同。重新下载仓库即可使用；第一版保留在标签 v1.0。GGUF 文件和托管 API 用的是另一套运行程序，不在这次更新范围内。"
+    }
+  },
+  {
     "date": "2026-12-03",
     "tag": "model",
     "href": "/api/",
